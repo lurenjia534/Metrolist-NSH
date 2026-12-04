@@ -32,7 +32,7 @@ export function AppPage(props: {
   return (
     <NavPage
       title={props.title}
-      header={inside() ? undefined : <PageHeader title={props.title} shown={props.shown} root={props.root && !systemHeader} />}
+      header={inside() || systemHeader ? undefined : <PageHeader title={props.title} shown={props.shown} root={props.root} />}
       headerTitle={systemHeader && props.root ? <ProviderTitle /> : undefined}
       headerRight={<AccountAction />}
       testID={props.testID}

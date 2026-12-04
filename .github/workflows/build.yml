@@ -134,7 +134,7 @@ jobs:
         run: python scripts/mirror-nsh.py --publish-only
       - uses: actions/upload-artifact@v4
         with:
-          name: nsh-runtime-f4d68f7-manifest
+          name: nsh-runtime-9a8afff-manifest
           path: |
             dist/toolchain/NSH-MIRROR-MANIFEST.json
             dist/toolchain/SHA256SUMS.txt

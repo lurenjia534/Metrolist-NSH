@@ -62,7 +62,8 @@
       "write": [
         "${dataDir}"
       ]
-    }
+    },
+    "application": true
   },
   "statusBar": {
     "foreground": "light"

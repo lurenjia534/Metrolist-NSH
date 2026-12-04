@@ -185,7 +185,7 @@ Spotify 工作区不使用上游 Spotish 自动更新器，整个应用仍由 Me
 
 ## 验证
 
-完整检查使用 NSH 稳定版 `0.5.0 / f4d68f7` 与 Rust `1.99.1`。运行时、
+完整检查使用 NSH 稳定版 `0.8.0 / 9a8afff` 与 Rust `1.99.1`。运行时、
 各平台组件和源码的固定下载摘要记录在 `scripts/nsh-toolchain.json`：
 
 ```sh

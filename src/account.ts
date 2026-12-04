@@ -162,7 +162,7 @@ export async function importSession(input: string | AccountCredentials) {
 }
 export async function importSessionFile() {
   const files = await Picker.pickFiles({ filters: [{ name: "YouTube 会话", extensions: ["json", "txt"] }] });
-  if (files.length) return importSession(await files[0].file.text());
+  if (files.length) return importSession(await files[0].file!.text());
 }
 export async function loginNative() {
   if (busy()) return;
@@ -381,7 +381,7 @@ export async function uploadSong() {
   try {
     const [picked] = await Picker.pickFiles({ filters: [{ name: "音频", extensions: ["mp3", "m4a", "flac", "ogg", "opus", "wma"] }] });
     if (!picked || selected() !== account) return false;
-    const file = picked.file;
+    const file = picked.file!;
     const { session, chunkSize } = await accountRequest<{ session: string; chunkSize: number }>("account/upload/start", account.credentials, {
       method: "POST", body: JSON.stringify({ name: file.name, size: file.size }),
     });

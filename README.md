@@ -210,7 +210,7 @@ Android 下载和音频导入由 Java 流式写入应用私有目录，导入与
 
 ## 从源码开发
 
-原生开发需要匹配的 **NSH 0.5.0 `f4d68f7`**、**Rust 1.99.1** 和对应系统编译依赖。工具链安装和辅助命令使用 **Python 3.11+** 与 curl。**Node.js 24** 仅用于可选 Web 构建、Node 业务测试与本地网站服务。Linux 构建库清单见 [Native First](docs/native-first.md)。
+原生开发需要匹配的 **NSH 0.8.0 `9a8afff`**、**Rust 1.99.1** 和对应系统编译依赖。工具链安装和辅助命令使用 **Python 3.11+** 与 curl。**Node.js 24** 仅用于可选 Web 构建、Node 业务测试与本地网站服务。Linux 构建库清单见 [Native First](docs/native-first.md)。
 
 在源码目录安装固定版本的 CLI（Linux / macOS / Windows）；需要构建网页时增加 `--component web`：
 
@@ -219,7 +219,7 @@ python3 scripts/install-nsh.py
 python3 scripts/run-nsh.py --version
 ```
 
-Windows 将 `python3` 换成 `python`。工具链默认放在源码相邻的 `toolchain/`，项目脚本会自动使用它。安装器按 `scripts/nsh-toolchain.json` 检查固定摘要，优先使用 `nsh-runtime-f4d68f7` 工具链镜像；镜像尚无资产时从上游 `v0.5.0` 稳定发布获取同一归档。`NSH_DOWNLOAD_BASE` 可指定保留该版本的镜像。Android 构建另加 `--component android`。已有 CLI 可通过 `NSH_BIN` 指定；缓存目录可通过 `NSH_CACHE` 指定。
+Windows 将 `python3` 换成 `python`。工具链默认放在源码相邻的 `toolchain/`，项目脚本会自动使用它。安装器按 `scripts/nsh-toolchain.json` 检查固定摘要，优先使用 `nsh-runtime-9a8afff` 工具链镜像；镜像尚无资产时从上游 `v0.8.0` 稳定发布获取同一归档。`NSH_DOWNLOAD_BASE` 可指定保留该版本的镜像。Android 构建另加 `--component android`。已有 CLI 可通过 `NSH_BIN` 指定；缓存目录可通过 `NSH_CACHE` 指定。
 
 原生开发脚本直接打开当前系统的 NSH 窗口，原生模块由 NSH 编译并链接：
 
@@ -292,7 +292,7 @@ python3 scripts/run-native.py android
 
 当前 runtime 的 Linux 倍速固定为 1×。Android 已接入原生后台媒体服务、MediaSession、锁屏和通知控制，实际设备后台持续运行仍待验证；iOS 需要对应平台专项实现。浏览器 MediaSession 已接入，但实际可用的系统控件取决于浏览器与操作系统。
 
-0.7 使用 `nsh 0.5.0 (f4d68f7)`；完整源码 revision 为 `f4d68f7f9f31eb7b3ecc8a4cbc31096d5c6238a1`。这一版本修复了多层弹出菜单在卸载时读取已释放响应式状态的问题。GitHub Actions 工作流覆盖 Android、Linux、Windows、macOS、iOS 和 Web；所有组件使用固定版本与下载摘要。`main` 的发行流程收集各平台工件并发布 GitHub Release；Android 与 Apple 的持久签名通过仓库 Secrets 配置。Site 的源码与发布使用其独立发布通道，详见发布说明。
+当前使用 `nsh 0.8.0 (9a8afff)`；完整源码 revision 为 `9a8afffa70042b74600217e0862ae7e364635e61`。自 0.6.0 起声明了 capabilities 的应用需显式列出 `application`（主窗口、托盘等），`Picker.pickFiles` 返回的 `file` 在超过大小上限时为 `null`；0.8.0 打开对话框时会聚焦其第一个控件，所以控件的焦点环使用 `focus-visible:`，只在键盘移动焦点时显示。GitHub Actions 工作流覆盖 Android、Linux、Windows、macOS、iOS 和 Web；所有组件使用固定版本与下载摘要。`main` 的发行流程收集各平台工件并发布 GitHub Release；Android 与 Apple 的持久签名通过仓库 Secrets 配置。Site 的源码与发布使用其独立发布通道，详见发布说明。
 
 ## 打包与复现
 

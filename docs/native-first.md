@@ -22,7 +22,7 @@ Linux 的 `Metrolist`、Windows 的 `Metrolist.exe`、macOS 应用包中的原�
 
 ## 从源码运行
 
-安装匹配的 NSH 0.5.0（`f4d68f7`）CLI、Rust 1.99.1 与对应系统编译依赖。工具链安装和下面的辅助命令使用 Python 3.11+：
+安装匹配的 NSH 0.8.0（`9a8afff`）CLI、Rust 1.99.1 与对应系统编译依赖。工具链安装和下面的辅助命令使用 Python 3.11+：
 
 ```sh
 python3 scripts/install-nsh.py

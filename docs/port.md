@@ -57,7 +57,7 @@
 
 ## 平台要求与设备测试
 
-使用的工具链为 `nsh 0.5.0 (f4d68f7)`，Rust 模块与生成的原生 Host 使用同一固定源码提交，CI 编译器固定为 Rust 1.99.1。[NSH 上游平台说明](https://github.com/longbridge/nsh#platforms) 给出原生最低要求；不同系统的音频解码能力也受系统媒体组件影响。
+使用的工具链为 `nsh 0.8.0 (9a8afff)`，Rust 模块与生成的原生 Host 使用同一固定源码提交，CI 编译器固定为 Rust 1.99.1。[NSH 上游平台说明](https://github.com/longbridge/nsh#platforms) 给出原生最低要求；不同系统的音频解码能力也受系统媒体组件影响。
 
 | 目标 | 要求 | 构建与验证路径 |
 | --- | --- | --- |

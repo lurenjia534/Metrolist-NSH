@@ -1,50 +1,50 @@
 {
-  "version": "0.5.0",
-  "commit": "f4d68f7",
-  "revision": "f4d68f7f9f31eb7b3ecc8a4cbc31096d5c6238a1",
-  "downloadBase": "https://github.com/longbridge/nsh/releases/download/v0.5.0",
-  "mirrorDownloadBase": "https://github.com/lurenjia534/Metrolist-NSH/releases/download/nsh-runtime-f4d68f7",
+  "version": "0.8.0",
+  "commit": "9a8afff",
+  "revision": "9a8afffa70042b74600217e0862ae7e364635e61",
+  "downloadBase": "https://github.com/longbridge/nsh/releases/download/v0.8.0",
+  "mirrorDownloadBase": "https://github.com/lurenjia534/Metrolist-NSH/releases/download/nsh-runtime-9a8afff",
   "archives": {
     "linux-x86_64": {
       "file": "nsh-linux-x86_64.tar.gz",
-      "sha256": "a422bbe5dc2a7ae3ff308ee56e05d73d5becc81f57adf11447fc570dcee65e0f"
+      "sha256": "fe6790b05448eae72c31638d998022c11053e5eeca8d01f3a846088e8d266f8c"
     },
     "linux-arm64": {
       "file": "nsh-linux-arm64.tar.gz",
-      "sha256": "d99550ede7e4ce36f7dbad9fe9d5a7d4e697e1d5bca3828e83e5fdbdbb2de6ac"
+      "sha256": "29f26339e41945a3b968b934db8cdfec41eb263d0f4a0d19e406423fcbe59160"
     },
     "macos-arm64": {
       "file": "nsh-macos-arm64.tar.gz",
-      "sha256": "e6722427b391b00cf7ec13137db9366e78d1e7a045f2933cf00b340365309d9d"
+      "sha256": "b1e2c66a6bc33ccfc46d32fddf1ff7c28afa4cb77634524b5e614a0cbb6d2dd9"
     },
     "macos-x86_64": {
       "file": "nsh-macos-x86_64.tar.gz",
-      "sha256": "e51cf3f6e1f04b329494074154a36dbf0dbd06305ba258d99e658a6668c5f362"
+      "sha256": "3389b7a3ac5da147394370837928f2ce24ce5e2359230693af1368c719231587"
     },
     "windows-arm64": {
       "file": "nsh-windows-arm64.zip",
-      "sha256": "a2fcc924fd899389e37d1db29af3a24bc5f7855fbffa2a06551f13fd8b67f0c8"
+      "sha256": "723c940e0de555f531cd8907455e140cc5024668005cccb94ab63f6bf44bb15d"
     },
     "windows-x86_64": {
       "file": "nsh-windows-x86_64.zip",
-      "sha256": "63bacd122a5e41818513d232b2de82a5b3362b1199abcf0e9692fcb82ee74622"
+      "sha256": "fb6fcd2b3822572dfbfe55170c3b1013b41209948bc19a164e53e102bd5d5761"
     },
     "web": {
       "file": "nsh-web.tar.gz",
-      "sha256": "17c4d8b690c1291ffeec59c6dcc6cb967bd03dbb4864ac9a61d3cd3d2192c477"
+      "sha256": "5dd187dcf9f2cd7601e79cad7b4b3b96b58671d59a8cce291d7cfb644f085508"
     },
     "android": {
       "file": "nsh-android.tar.gz",
-      "sha256": "bd9f42c043c08f0c29c874d2a8247e389258f88778a5160d646f73fc2ccfbe73"
+      "sha256": "ba2014f9539a1872dc2df7b801d13ce2a394ad71d503af991aa11db3cc175449"
     },
     "ios": {
       "file": "nsh-ios-macos-arm64.tar.gz",
-      "sha256": "e0a5039702ad3c53fa938d8dfba488856e8be8632f5fac1538f241df6f6bb53d"
+      "sha256": "171f9e8f69e1c72f4af603c5ade82b43c372128d039da7ef44ab441b8d373a92"
     }
   },
   "source": {
-    "file": "nsh-source-f4d68f7.tar.gz",
-    "url": "https://codeload.github.com/longbridge/nsh/tar.gz/f4d68f7f9f31eb7b3ecc8a4cbc31096d5c6238a1",
-    "sha256": "16045f19df1848078d9b1d389b3d16828ef750542e07beae7e968ac4193eade3"
+    "file": "nsh-source-9a8afff.tar.gz",
+    "url": "https://codeload.github.com/longbridge/nsh/tar.gz/9a8afffa70042b74600217e0862ae7e364635e61",
+    "sha256": "f63aa61552cc5ec2abfefa2da11438dd6728363d2ea0f9a042e9d79931ae6aab"
   }
 }

@@ -803,7 +803,7 @@ export async function importFiles(): Promise<Track[]> {
       await mkdir(directory, { recursive: true });
       imported = [];
       for (let i = 0; i < files.length; i++) {
-        const file = files[i].file;
+        const file = files[i].file!;
         const id = `local-${Date.now().toString(36)}-${i}`;
         const path = `${directory}/${id}-${file.name.replace(/[^A-Za-z0-9._-]/g, "_")}`;
         await writeFile(path, new Uint8Array(await file.arrayBuffer()));
@@ -823,7 +823,7 @@ export async function importLibrary(json?: string): Promise<void> {
     else {
       const files = await Picker.pickFiles({ filters: [{ name: "Metrolist 曲库", extensions: ["json"] }] });
       if (!files.length) return;
-      imported = JSON.parse(await files[0].file.text());
+      imported = JSON.parse(await files[0].file!.text());
     }
     if (Array.isArray(imported)) addLibraryTracks(imported, false);
     else if ("playlists" in imported) {
