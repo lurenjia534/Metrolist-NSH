@@ -3,7 +3,7 @@ import * as s from "../store";
 import * as p from "../playback";
 import * as nav from "../navigation";
 import { isTrack, type CatalogSection, type Collection, type Mood, type Track } from "../model";
-import { Pill, TextAction, ROW, narrow, action } from "../ui";
+import { PlayAll, TextAction, ROW, narrow, action } from "../ui";
 import { CardGrid, CardRow, CollectionRow, TrackRow } from "./Music";
 import { pageWave } from "./Page";
 import { Cover } from "../spotish/components/ui/controls";
@@ -42,7 +42,7 @@ export function CatalogShelf(props: { section: CatalogSection; testID: string; i
   const more = () => nav.openBrowse(props.section.endpoint!, props.section.title);
   const play = () => action(() => props.section.playEndpoint ? s.playEndpoint(props.section.playEndpoint, props.section.title) : p.playList(songs(), 0, props.section.title));
   return <If when={props.section.items.length > 0 || props.section.moods?.length}><View testID={props.testID} class="gap-2">
-    <View class="flex-row items-end gap-3 px-3">
+    <View class="flex-row items-center gap-3 px-3">
       <View class="min-w-0 flex-1 flex-row items-center gap-3">
         <If when={props.section.thumbnail}><Cover src={props.section.thumbnail!} size={40} round /></If>
         <View class="min-w-0 flex-1 gap-0.5">
@@ -51,8 +51,8 @@ export function CatalogShelf(props: { section: CatalogSection; testID: string; i
         </View>
       </View>
       <View class="flex-row items-center gap-2">
-        <If when={props.section.playEndpoint || songs().length > 0}><Pill testID={`${props.testID}-play`} label="播放全部" icon="play" disabled={p.remoteControlled()} onPress={play} /></If>
-        <If when={props.section.endpoint}><TextAction testID={`${props.testID}-more`} label="显示全部" onPress={more} /></If>
+        <If when={props.section.playEndpoint || songs().length > 0}><PlayAll testID={`${props.testID}-play`} disabled={p.remoteControlled()} onPress={play} /></If>
+        <If when={props.section.endpoint}><TextAction testID={`${props.testID}-more`} label={narrow() ? "全部" : "显示全部"} onPress={more} /></If>
       </View>
     </View>
     <If when={props.section.moods?.length}><MoodGrid testID={props.testID} moods={props.section.moods!} horizontal rows={props.section.rows} /></If>

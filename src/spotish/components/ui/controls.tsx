@@ -18,8 +18,10 @@ import { DISTANCE, DURATION, DURATION_CLASS, EASE_CLASS, SCALE, SMOOTH_OUT } fro
 /** The app runs in a terminal: Cells and text, no images. */
 export const terminal = platform.idiom === "terminal";
 
-/** The focus ring every control shares. */
-export const focusRing = "focus:outline focus:outline-2 focus:outline-ring";
+/** The focus ring every control shares: the keyboard's only. A press, or a
+ * dialog putting the focus on its first control as it opens (NSH 0.8),
+ * shows none. */
+export const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring";
 
 /** The keyboard's highlight on an item of a list that has the focus
  * (`createListKeys`): the focus ring, drawn by the list's choice since its

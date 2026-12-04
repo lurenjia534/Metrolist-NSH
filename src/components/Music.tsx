@@ -41,16 +41,17 @@ export function songCommands(track: Track): CommandItem[] {
 }
 export function SongMenu(props: { track: Track }) { return <CommandMenu label={`更多 ${props.track.title}`} testID={`song-menu-${props.track.id}`} items={songCommands(props.track)} />; }
 /** The header row over a track list (spotish `TrackHeader`): a TITLE
- * (and ALBUM) overline from the covers' edge, a clock over the lengths. */
+ * (and ALBUM) overline from the covers' edge, a clock over the lengths.
+ * Phones have no columns to head: a row's length follows its artist. */
 export function TrackHeader(props: { numbered?: boolean }) {
-  return <View class="mb-1 h-8 flex-row items-center gap-3 border-b border-border/60 px-3">
+  return <If when={!narrow()}><View class="mb-1 h-8 flex-row items-center gap-3 border-b border-border/60 px-3">
     <If when={props.numbered ?? true}><View class="w-6" /></If>
     <Text class="flex-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground" style={{ flexBasis: 48 }}>标题</Text>
     <If when={wideTracks()}><Text class="flex-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">专辑</Text></If>
     <View class="w-[34px]" />
     <View class="w-12 items-end"><Icon name="clock" size={14} color="muted-foreground" /></View>
     <View class={touch() ? "w-11" : "w-8"} />
-  </View>;
+  </View></If>;
 }
 
 /** A track (spotish `TrackRow`): the number (a play glyph on hover, the
@@ -61,7 +62,8 @@ export function TrackRow(props: { track: Track; list?: Track[]; index?: number; 
   const { style: entrance, cover: coverIn, text: textIn } = untracked(() => listItemEntrance({ wave: props.wave, key: () => props.track.id, index: () => props.index ?? 0, axis: "translateX", turns: WAVE.rows }));
   const current = () => props.active ?? p.currentTrack()?.id === props.track.id;
   const liked = () => s.isLiked(props.track.id);
-  const numbered = () => !props.compact && !props.selecting && (props.numbered ?? props.index !== undefined);
+  // Phones show the cover where the number would be (it plays on a press).
+  const numbered = () => !props.compact && !props.selecting && !narrow() && (props.numbered ?? props.index !== undefined);
   const wide = () => !props.compact && wideTracks();
   const play = () => props.selecting ? props.onSelect?.() : together.isGuest() ? action(() => together.suggestTrack(props.track), "点歌请求已发送") : props.onPlay ? props.onPlay() : action(() => props.list && props.index !== undefined ? p.playList(props.list, props.index) : p.playTrack(props.track, props.list));
   return <View testID={`track-${props.track.id}`} style={entrance} class={`group min-w-0 rounded-(--radius) ${props.selected ? "bg-secondary" : current() ? "bg-row-hover" : ""} transition-colors duration-150 hover:bg-row-hover motion-reduce:transition-none`}>
@@ -85,7 +87,7 @@ export function TrackRow(props: { track: Track; list?: Track[]; index?: number; 
           <Text class={`line-clamp-1 text-sm text-foreground ${current() ? "font-semibold" : "font-medium"}`}>{props.track.title}</Text>
           <View class="flex-row items-center gap-1.5">
             <If when={s.downloads().some((t) => t.id === props.track.id)}><Icon name="download" size={12} color="primary" /></If>
-            <Text class="line-clamp-1 flex-1 text-xs text-muted-foreground">{props.track.artist}{props.compact && props.track.duration ? ` · ${time(props.track.duration)}` : ""}</Text>
+            <Text class="line-clamp-1 flex-1 text-xs text-muted-foreground">{props.track.artist}{(props.compact || narrow()) && props.track.duration ? ` · ${time(props.track.duration)}` : ""}</Text>
           </View>
         </View>
         <If when={wide()}><Text class="line-clamp-1 min-w-0 flex-1 text-xs text-muted-foreground">{props.track.album}</Text></If>
@@ -115,18 +117,22 @@ const playInset = (card: number) => Math.round(playSize(card) / PHI ** 2);
 export const cardSize = () => narrow() ? 148 : CARD_WIDTH;
 
 /** A card (spotish `Card`): picture, name, and what it is. A wash comes in
- * on hover, the cover grows a hair and the play button rises over it (shown
- * on phones and while it plays). With its row's `wave` it rises in, its
- * cover flipping open. */
-export function Card(props: { label: string; onPress: () => void; onPlay?: () => void; playing?: boolean; cover: JSX.Element; title: string; subtitle: string; width?: number; fill?: boolean; wave?: ListWave; index?: number; itemKey: string; testID?: string }) {
+ * on hover, the cover grows a hair and the play button rises over it. On
+ * phones it stays, small in the cover's corner, where pressing the card
+ * would only open it (`tapPlays`: a song's card plays itself, so its button
+ * shows only while it plays, to pause). With its row's `wave` it rises in,
+ * its cover flipping open. */
+export function Card(props: { label: string; onPress: () => void; onPlay?: () => void; playing?: boolean; tapPlays?: boolean; cover: JSX.Element; title: string; subtitle: string; width?: number; fill?: boolean; wave?: ListWave; index?: number; itemKey: string; testID?: string }) {
   const width = () => props.width ?? cardSize();
-  const buttonSize = () => touch() ? Math.max(40, playSize(width())) : Math.max(36, playSize(width()));
+  const buttonSize = () => touch() ? 36 : Math.max(36, playSize(width()));
+  const inset = () => touch() ? 8 : playInset(width());
+  const shown = () => props.playing || touch() && !props.tapPlays;
   const { style: rise, cover: coverIn, text: textIn } = untracked(() => listItemEntrance({ wave: props.wave, key: () => props.itemKey, index: () => props.index ?? 0, axis: "translateY", turns: WAVE.cards, coverTurn: "any" }));
   return <View testID={props.testID} role="button" accessibilityLabel={props.label} onPress={props.onPress} style={props.fill ? rise : { ...rise, width: width() }}
     class={`group shrink-0 gap-2 rounded-(--radius-card) p-2.5 transition duration-200 ease-out hover:bg-row-hover active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${focusRing}`}>
     <View class="relative">
       <View class="transition duration-300 ease-out group-hover:scale-[1.01] motion-reduce:transition-none motion-reduce:group-hover:scale-100"><View style={coverIn}>{props.cover}</View></View>
-      <If when={props.onPlay}><View style={{ right: playInset(width()), bottom: playInset(width()) }} class={`absolute transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none ${touch() || props.playing ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-75 opacity-0"}`}>
+      <If when={props.onPlay && (!touch() || shown())}><View style={{ right: inset(), bottom: inset() }} class={`absolute transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none ${shown() ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-75 opacity-0"}`}>
         <PlayButton labels={["播放", "暂停"]} playing={!!props.playing} size={buttonSize()} onPress={() => props.onPlay?.()} />
       </View></If>
     </View>
@@ -142,7 +148,7 @@ export function MusicCard(props: { item: CatalogItem; list?: Track[]; width?: nu
   const open = () => isTrack(props.item) ? together.isGuest() ? action(() => together.suggestTrack(props.item as Track), "点歌请求已发送") : action(() => p.playTrack(props.item as Track, props.list)) : nav.browse(props.item as Collection);
   const playing = () => isTrack(props.item) ? p.currentTrack()?.id === props.item.id && p.playing() : p.queueTitle() === props.item.title && p.playing();
   const play = () => playing() ? action(p.togglePlay) : isTrack(props.item) ? open() : action(() => s.playCollection(props.item as Collection));
-  return <Card label={props.item.title} itemKey={props.item.id} onPress={open} onPlay={artist() || together.isGuest() && !isTrack(props.item) ? undefined : play} playing={playing()} width={props.width} fill={props.fill} wave={props.wave} index={props.index} title={props.item.title}
+  return <Card label={props.item.title} itemKey={props.item.id} onPress={open} onPlay={artist() || together.isGuest() && !isTrack(props.item) ? undefined : play} playing={playing()} tapPlays={isTrack(props.item)} width={props.width} fill={props.fill} wave={props.wave} index={props.index} title={props.item.title}
     subtitle={isTrack(props.item) ? props.item.artist : props.item.subtitle || kindName[props.item.type]}
     cover={<Cover src={props.item.artwork} round={artist()} fallback={artist() ? "user" : "disc"} class="shadow-md" />} />;
 }

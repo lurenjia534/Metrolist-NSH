@@ -10,7 +10,7 @@ import { Icon } from "../icons";
 import { TrackList, CardRow, CollectionRow } from "../components/Music";
 import { Heading, SearchInput, changeSearch, pageWave, runSearch } from "../components/Page";
 import { Chip, Empty, Pill, SectionTitle, ROW, action } from "../ui";
-import { layout, narrowDesktopHeader, pageEnd, systemHeader } from "../layout";
+import { pageEnd, systemHeader } from "../layout";
 import { IconButton } from "../spotish/components/ui/controls";
 import { Reveal, SearchSkeleton, Spinner } from "../spotish/components/ui/feedback";
 import { enter, waveDelay } from "../spotish/components/ui/motion";
@@ -55,7 +55,7 @@ function SuggestionRow(props: { value: string; icon: string; testID: string; onR
 }
 
 /** Search, as the Spotify workspace's (src/spotish/pages/search.tsx): the
- * field (the header's on a wide desktop), what was searched before or what
+ * field under the page's title, what was searched before or what
  * to search, a skeleton until results come, then the songs in a wave and
  * the artists, albums and playlists as rows of cards. */
 export function SearchPage(props: { route: nav.Route }) {
@@ -70,11 +70,10 @@ export function SearchPage(props: { route: nav.Route }) {
     { type: "playlist", searchType: "playlists", title: "歌单" },
   ] as const).map(group => ({ ...group, items: s.searchResults().filter(item => !isTrack(item) && item.type === group.type) as Collection[] })).filter(group => group.items.length));
   const showResults = () => !!s.query() && !suggesting() && !link();
-  const fieldInPage = () => systemHeader || layout() !== "desktop" || narrowDesktopHeader();
   return <Scroll testID="content-search" class="min-h-0 min-w-0 flex-1" contentClass={`px-3 pt-1 ${pageEnd()}`} keyboardShouldPersistTaps="handled">
     <View testID="page-search" class="w-full min-w-0 max-w-[1600px] gap-6 self-center">
       <If when={!systemHeader}><Heading route={props.route} inset /></If>
-      <If when={fieldInPage()}><View class="flex-row items-center gap-3 px-3"><SearchInput /><If when={s.searching()}><Spinner label="正在搜索" /></If></View></If>
+      <View class="flex-row items-center gap-3 px-3"><SearchInput /><If when={s.searching()}><Spinner label="正在搜索" /></If></View>
       <Scroll horizontal scrollbar={false} class="h-11 shrink-0" contentClass="flex-row items-center gap-2 px-3"><Each of={filters}>{item => <Chip testID={`search-filter-${item().type}`} label={item().label} selected={nav.searchType() === item().type} onPress={() => { nav.searchType.set(item().type as SearchType); if (nav.searchText().trim() && !link()) runSearch(); }} />}</Each></Scroll>
       <If when={link()}>{parsed => <View testID="search-link" class="mx-3 gap-4 rounded-(--radius-panel) border border-border bg-card p-5" style={enter("fadeInUp")}>
         <View class="flex-row items-center gap-4"><View class="size-11 items-center justify-center rounded-full bg-secondary"><Icon name="link" size={20} color="foreground" /></View><View class="min-w-0 flex-1 gap-1">

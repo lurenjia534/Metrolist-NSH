@@ -17,7 +17,10 @@ export type IconName =
   | "sparkles" | "externalLink" | "info" | "github" | "code" | "check"
   | "sidebarCollapse" | "sidebarExpand" | "power" | "crown" | "activity" | "compass" | "microphone"
   // Metrolist adaptation: the YouTube Music workspace's glyphs, from the same family.
-  | "users" | "chartBar" | "layoutGrid" | "list" | "sort" | "share" | "refresh" | "circleCheck" | "circle" | "database" | "bookmark" | "pencil" | "settings" | "plus" | "playlist" | "chevronUp" | "dots" | "download" | "upload" | "link" | "sun" | "moon" | "arrowRight" | "broadcast" | "trash" | "maximize" | "headphones" | "sidebarRight" | "clockPlay";
+  | "users" | "chartBar" | "layoutGrid" | "list" | "sort" | "share" | "refresh" | "circleCheck" | "circle" | "database" | "bookmark" | "pencil" | "settings" | "plus" | "playlist" | "chevronUp" | "dots" | "download" | "upload" | "link" | "sun" | "moon" | "arrowRight" | "broadcast" | "trash" | "maximize" | "headphones" | "sidebarRight" | "clockPlay"
+  // Seeking back and on by some seconds: a circle open at the top, its
+  // arrow at the top pointing the way it seeks (the seconds go inside).
+  | "rotateBack" | "rotateForward";
 
 // Tabler Icons 3.19.0 (MIT, tabler.io/icons): Outline at a 1.5pt stroke,
 // and Filled for the transport and the liked heart. Each is the inside of a
@@ -91,6 +94,8 @@ const BODY: Record<IconName, string> = {
   headphones: `<g stroke="@" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /> <path d="M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /> <path d="M4 15v-3a8 8 0 0 1 16 0v3" /></g>`,
   sidebarRight: `<g stroke="@" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /> <path d="M15 4v16" /></g>`,
   clockPlay: `<g stroke="@" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l2 2" /> <path d="M17 22l5 -3l-5 -3z" /> <path d="M13.017 20.943a9 9 0 1 1 7.831 -7.292" /></g>`,
+  rotateBack: `<g stroke="@" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.07 9a8 8 0 1 0 6.93 -4" /> <path d="M14 2l-3 3l3 3" /></g>`,
+  rotateForward: `<g stroke="@" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.93 9a8 8 0 1 1 -6.93 -4" /> <path d="M10 2l3 3l-3 3" /></g>`,
 };
 
 /** The speaker alone: the first frame of the volume icons' morph. */
@@ -120,6 +125,9 @@ const MORPHS: Partial<Record<IconName, [Morph, number]>> = {
   // The arrows go once round (half a turn brings the glyph back to itself).
   repeat: [(body, t) => `<g transform="rotate(${(180 * ease(t)).toFixed(2)} ${C} ${C})">${body}</g>`, 480],
   repeatOne: [(body, t) => `<g transform="rotate(${(360 * ease(t)).toFixed(2)} ${C} ${C})">${body}</g>`, 560],
+  // A little turn the way it seeks, and back.
+  rotateBack: [(body, t) => `<g transform="rotate(${(-36 * env(t)).toFixed(2)} ${C} ${C})">${body}</g>`, 360],
+  rotateForward: [(body, t) => `<g transform="rotate(${(36 * env(t)).toFixed(2)} ${C} ${C})">${body}</g>`, 360],
   // One beat.
   heart: [(body, t) => scaled(body, 1 + 0.14 * env(t)), 320],
   heartFilled: [(body, t) => scaled(body, 1 + 0.14 * env(t)), 320],

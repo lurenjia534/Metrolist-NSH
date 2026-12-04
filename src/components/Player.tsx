@@ -137,7 +137,7 @@ function LikeButton(props: { track: Track; size?: number }) {
     void Promise.all(flying.map((d, i) => d.play(burst(i, k())))).then(() => { if (id === burstId) bursting.set(false); });
   };
   return <View class="items-center justify-center">
-    <View style={pop.style}><IconButton name="heartFilled" label={liked() ? "取消喜欢" : "喜欢"} size={props.size ?? 18} pressed={liked()} pressedColor="liked" onPress={press} /></View>
+    <View style={pop.style}><IconButton name={liked() ? "heartFilled" : "heart"} label={liked() ? "取消喜欢" : "喜欢"} size={props.size ?? 18} pressed={liked()} pressedColor="liked" onPress={press} /></View>
     <If when={bursting() && made()}>{makeDots().map((d) => <View class="pointer-events-none absolute rounded-full bg-liked" style={{ width: 2.5 * k(), height: 2.5 * k(), ...d.style }} />)}</If>
   </View>;
 }
@@ -189,7 +189,7 @@ export function PlayerBar(props: { sidePlayer: boolean; onSidePlayer: () => void
           <View class="w-1/4 min-w-0 flex-row items-center gap-2"><NowPlayingSummary cover={44} round /><LikeButton track={track()} /></View>
           <View class="max-w-180 flex-1 items-center gap-1"><TransportControls quiet playTestID="mini-play-pause" /><SeekBar inline quiet /></View>
           <View class="w-1/4 flex-row items-center justify-end gap-1 pr-2">
-            <IconButton name="microphone" label="歌词" hint onPress={() => nav.showPlayer("lyrics")} />
+            <IconButton testID="mini-lyrics" name="microphone" label="歌词" hint onPress={() => nav.showPlayer("lyrics")} />
             <IconButton testID="mini-queue" name="playlist" label="打开播放队列" hint onPress={() => nav.showPlayer("queue")} />
             <If when={spacious()}><IconButton name="sidebarRight" label={props.sidePlayer ? "收起正在播放" : "显示正在播放"} hint pressed={props.sidePlayer} onPress={props.onSidePlayer} /></If>
             <VolumeControl quiet />
@@ -201,13 +201,24 @@ export function PlayerBar(props: { sidePlayer: boolean; onSidePlayer: () => void
   </View></View>}</If>;
 }
 
+/** Where the track is, under the mini player: a hairline whose fill moves
+ * natively between the player's ticks (as the seek bar's does). */
+function MiniProgress() {
+  const fill = positionFill();
+  const width = signal(0);
+  return <View testID="mini-progress" class="pointer-events-none absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/10" onLayout={(e) => width.set(e.bounds.size.width)}>
+    <View class="absolute inset-0 rounded-full bg-foreground/60" style={{ opacity: width() > 0 ? 1 : 0, translate: fill.mul(width()).sub(width()) }} />
+  </View>;
+}
+
 /** The phone's mini player over the tabs (spotish `MiniPlayer`): a card
- * that opens the player. */
+ * that opens the player, the position along its foot. */
 export function MiniPlayer() {
-  return <If when={p.currentTrack()}>{() => <View testID="mini-player" class="mx-2 mb-2 h-14 flex-row items-center gap-1 rounded-(--radius-card) border border-border bg-secondary pl-2 pr-1" style={enter("fadeInUp", 60)}>
+  return <If when={p.currentTrack()}>{() => <View testID="mini-player" class="mx-2 mb-2 h-14 flex-row items-center gap-1 overflow-hidden rounded-(--radius-card) border border-border bg-secondary pl-2 pr-1" style={enter("fadeInUp", 60)}>
     <NowPlayingSummary cover={40} />
     <PlayButton testID="mini-play-pause" labels={["播放", "暂停"]} tinted playing={pauses()} size={40} disabled={p.remoteControlled()} onPress={() => void action(p.togglePlay)} />
     <IconButton testID="mini-queue" name="playlist" label="打开播放队列" size={20} onPress={() => nav.showPlayer("queue")} />
+    <MiniProgress />
   </View>}</If>;
 }
 
@@ -371,13 +382,26 @@ export function QueueView() {
     <If when={!shortLandscape()} else={<Label size={11} color={c().sub} lines={1}>{p.remoteControlled() ? "与主持人同步" : s.settings().autoRadio ? "队列结束后自动续播" : "自动续播已关闭"}</Label>}>
     <View style={{ padding: 14, borderRadius: 12, backgroundColor: c().wash, gap: 8, flexShrink: 0 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
-        <Label testID="queue-total-time" size={12} color={c().sub}>总时长 {totalTime()}</Label>
         <Icon name="radio" size={20} color={c().accent} />
-        <Label size={12} lines={2} style={{ flex: 1, minWidth: 0 }}>{p.remoteControlled() ? "与主持人的队列同步" : p.radioLoading() ? "正在获取电台推荐…" : s.settings().autoRadio ? "队列结束后自动续播" : "自动续播已关闭"}</Label>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Label size={12} lines={2}>{p.remoteControlled() ? "与主持人的队列同步" : p.radioLoading() ? "正在获取电台推荐…" : s.settings().autoRadio ? "队列结束后自动续播" : "自动续播已关闭"}</Label>
+          <If when={totalTime() !== "时长未知"}><Label testID="queue-total-time" size={11} color={c().sub}>总时长 {totalTime()}</Label></If>
+        </View>
         <If when={!p.remoteControlled()}><Tool testID="queue-autoplay" icon={s.settings().autoRadio ? "check" : "plus"} active={s.settings().autoRadio} label={s.settings().autoRadio ? "关闭自动续播" : "开启自动续播"} onPress={() => s.updateSettings({ autoRadio: !s.settings().autoRadio })} /></If>
       </View>
       <If when={p.radioError()}><Label size={12} color={c().danger}>{p.radioError()}</Label><Pill label="重试电台" onPress={() => void action(p.extendRadio)} /></If>
     </View></If>
+  </View>;
+}
+
+/** Back or on by the seconds Settings choose: a turning arrow with the
+ * seconds inside it (not a chevron, which reads as previous and next). */
+function SeekButton(props: { testID: string; forward?: boolean }) {
+  const seconds = () => s.settings().seekSeconds;
+  const disabled = () => p.remoteControlled() || !p.duration();
+  return <View class="items-center justify-center">
+    <IconButton testID={props.testID} name={props.forward ? "rotateForward" : "rotateBack"} label={`${props.forward ? "快进" : "后退"} ${seconds()} 秒`} size={28} disabled={disabled()} onPress={() => p.seek(p.position() + (props.forward ? seconds() : -seconds()))} />
+    <View class="pointer-events-none absolute inset-0 items-center justify-center pt-[3px]"><Text class={`text-[10px] font-bold text-foreground ${disabled() ? "opacity-30" : "opacity-70"}`}>{seconds()}</Text></View>
   </View>;
 }
 
@@ -390,7 +414,7 @@ function Transport(props: { onHeight: (height: number) => void }) {
   return <View onLayout={({ bounds }) => props.onHeight(bounds.size.height)} class="min-w-0 shrink-0 gap-6">
     <View class="min-w-0 flex-row items-center gap-3" style={enter("fadeInUp", 140)}>
       <View class="min-w-0 flex-1 gap-1" selectable>
-        <Text class={`line-clamp-2 font-extrabold text-foreground ${shortLandscape() ? "text-2xl" : "text-3xl"}`}>{track()?.title}</Text>
+        <Text class={`line-clamp-2 font-extrabold text-foreground ${shortLandscape() || narrow() ? "text-2xl" : "text-3xl"}`}>{track()?.title}</Text>
         <Button accessibilityLabel="查看歌手" onPress={artist} class={`self-start rounded-sm active:opacity-70 ${focusRing}`}><Text class="line-clamp-1 text-base text-muted-foreground hover:text-foreground hover:underline">{track()?.artist}</Text></Button>
       </View>
       <IconButton name="share" label="分享歌曲" size={20} onPress={() => track() && shareTrack(track()!)} />
@@ -399,10 +423,10 @@ function Transport(props: { onHeight: (height: number) => void }) {
     <View style={enter("fadeInUp", 200)}><SeekBar quiet testID="player-seek" status /></View>
     <View class="items-center gap-2" style={enter("fadeInUp", 260)}>
       <TransportControls large quiet playTestID="player-play-pause" />
-      <View class="flex-row items-center gap-3">
-        <Tool testID="player-seek-back" icon="left" label={`后退 ${s.settings().seekSeconds} 秒`} disabled={p.remoteControlled() || !p.duration()} onPress={() => p.seek(p.position() - s.settings().seekSeconds)} />
+      <View class="flex-row items-center gap-6">
+        <SeekButton testID="player-seek-back" />
         <SleepTimerButton />
-        <Tool testID="player-seek-forward" icon="right" label={`快进 ${s.settings().seekSeconds} 秒`} disabled={p.remoteControlled() || !p.duration()} onPress={() => p.seek(p.position() + s.settings().seekSeconds)} />
+        <SeekButton testID="player-seek-forward" forward />
       </View>
     </View>
     <If when={p.remoteControlled()}><Text class="text-center text-xs text-muted-foreground">由主持人控制 · {together.room()?.roomCode}</Text></If>
@@ -543,7 +567,7 @@ function PlayerContent() {
     <MusicLight effect={lightEffect()} colors={colors()} playing={p.playing()} reach={windowSize().height * 0.45} />
     <View class="z-10 min-w-0 shrink-0 flex-row items-center gap-2" style={{ paddingHorizontal: padding() - 8, height: shortLandscape() ? 52 : 64 }}>
       <IconButton testID="close-player" name="chevronDown" label="收起播放器" size={24} onPress={() => nav.fullPlayer.set(false)} />
-      <View class="min-w-0 flex-1 items-center gap-0.5"><Text class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">正在播放</Text><Text class="line-clamp-1 text-sm font-semibold text-foreground">{p.queueTitle() || "当前播放"}</Text></View>
+      <View class="min-w-0 flex-1 items-center gap-0.5"><Text class={p.queueTitle() ? "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" : "text-sm font-semibold text-foreground"}>正在播放</Text><If when={p.queueTitle()}><Text class="line-clamp-1 text-sm font-semibold text-foreground">{p.queueTitle()}</Text></If></View>
       <If when={!touch()}><VolumeControl quiet /></If>
       <LightMenu placement="bottom" size={20} />
       <If when={p.currentTrack()}>{track => <SongMenu track={track()} />}</If>

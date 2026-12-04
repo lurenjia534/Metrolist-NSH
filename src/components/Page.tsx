@@ -5,7 +5,7 @@
 // sidebar's toggle, Back and Forward; Search growing out of the corner), and
 // the page's large title. Lists on a page come in as a wave when it opens.
 
-import { Scroll, Text, View, context, createMotion, token, untracked, type JSX } from "nsh";
+import { Scroll, Text, View, context, token, untracked, type JSX } from "nsh";
 import { Button, Input, Toolbar } from "nsh/base";
 import * as s from "../store";
 import * as nav from "../navigation";
@@ -18,7 +18,6 @@ import { layout, narrowDesktopHeader, pageEnd, sidebarCollapsed, sidebarShown, s
 import { focusRing, IconButton } from "../spotish/components/ui/controls";
 import { ProviderTitle, providerInHeader } from "./ProviderSwitcher";
 import { createListWave, type ListWave } from "../spotish/components/ui/motion";
-import { DISTANCE, DURATION, EASING } from "../spotish/components/ui/tokens";
 
 /** The route a page belongs to: its lists ask whether it is on top. */
 export const RouteContext = context<{ key: number; page: nav.Page } | null>(null);
@@ -51,19 +50,15 @@ export function runSearch(value = nav.searchText(), type = nav.searchType()) {
   nav.performSearch(value, type);
 }
 
-/** The search field: a pill with the search glyph (which searches), the
- * text and Clear. In the header it grows out from the right as it opens. */
-export function SearchInput(props: { header?: boolean }) {
-  const grow = untracked(() => props.header ? createMotion({ enter: { keyframes: { opacity: [0, 1], scaleX: [0.7, 1], translateX: [DISTANCE.large, 0] }, duration: DURATION.base, easing: EASING.out } }).style : undefined);
-  return <View style={grow} class={`flex-row items-center gap-2 rounded-full border border-secondary bg-secondary pl-1.5 pr-1.5 transition duration-150 ease-out focus-within:border-muted-foreground motion-reduce:transition-none ${props.header ? "h-9 w-80" : "h-12 max-w-[560px] flex-1"}`}>
-    <Button testID="search-submit" accessibilityLabel="搜索" onPress={() => runSearch()} class={`size-7 items-center justify-center rounded-full hover:bg-foreground/10 ${focusRing}`}><Icon name="search" size={16} color="muted-foreground" /></Button>
-    <SearchText header={props.header} />
+/** The search field, under the search page's title: a pill with the
+ * search glyph (which searches), the text and Clear. */
+export function SearchInput() {
+  return <View class="h-12 max-w-[560px] flex-1 flex-row items-center gap-2 rounded-full border border-secondary bg-secondary pl-2 pr-1.5 transition duration-150 ease-out focus-within:border-muted-foreground motion-reduce:transition-none">
+    <Button testID="search-submit" accessibilityLabel="搜索" onPress={() => runSearch()} class={`size-9 items-center justify-center rounded-full hover:bg-foreground/10 ${focusRing}`}><Icon name="search" size={18} color="muted-foreground" /></Button>
+    <Input testID="search-input" value={nav.searchText()} onChange={({ value }) => changeSearch(value)} onSubmit={() => runSearch()} placeholder="搜索音乐或粘贴 YouTube Music 链接" accessibilityLabel="搜索音乐或粘贴 YouTube Music 链接" returnKeyType="search" submitBehavior="submit" autoFocus autoCapitalize="none" autoCorrect={false}
+      class="min-w-0 flex-1 text-base text-foreground" style={{ placeholderColor: String(token("muted-foreground")), caretColor: String(token("foreground")) }} />
     <If when={nav.searchText()}><IconButton name="close" label="清空输入" size={14} onPress={() => changeSearch("")} /></If>
   </View>;
-}
-function SearchText(props: { header?: boolean }) {
-  return <Input testID="search-input" value={nav.searchText()} onChange={({ value }) => changeSearch(value)} onSubmit={() => runSearch()} placeholder="搜索音乐或粘贴 YouTube Music 链接" accessibilityLabel="搜索音乐或粘贴 YouTube Music 链接" returnKeyType="search" submitBehavior="submit" autoFocus autoCapitalize="none" autoCorrect={false}
-    class={`min-w-0 flex-1 ${props.header ? "text-sm" : "text-base"} text-foreground`} style={{ placeholderColor: String(token("muted-foreground")), caretColor: String(token("foreground")) }} />;
 }
 
 /** The account's round picture: the account page. */
@@ -80,8 +75,8 @@ export function HeaderActions() {
 
 /** The header of a page on the desktops and the web: the sidebar's toggle,
  * Back and Forward (in a phone-sized window, the service on a tab's own
- * page); Search (the field itself on the search page); with no sidebar,
- * settings and the account. */
+ * page); Search (the search page has its field under its title); with no
+ * sidebar, settings and the account. */
 export function PageHeader(props: { route: nav.Route }) {
   const desktop = () => layout() === "desktop";
   const searchHere = () => props.route.page === "search";
@@ -90,7 +85,7 @@ export function PageHeader(props: { route: nav.Route }) {
     <If when={serviceTitled(props.route)} else={<IconButton testID="navigate-back" name="chevronLeft" label="返回" disabled={!nav.canGoBack()} onPress={nav.goBack} />}><ProviderTitle /></If>
     <If when={desktop()}><IconButton testID="navigate-forward" name="chevronRight" label="前进" disabled={!nav.canGoForward()} onPress={nav.goForward} /></If>
     <View class="flex-1" />
-    <If when={searchHere() && desktop() && !narrowDesktopHeader()} else={<If when={!searchHere()}><IconButton testID="header-search" name="search" label="搜索音乐" hint onPress={() => nav.navigate("search")} /></If>}><SearchInput header /></If>
+    <If when={!searchHere()}><IconButton testID="header-search" name="search" label="搜索音乐" hint onPress={() => nav.navigate("search")} /></If>
     <If when={!sidebarShown()}><IconButton testID="header-settings" name="settings" label="设置" hint onPress={() => nav.navigate("settings")} /><Avatar /></If>
   </Toolbar>;
 }

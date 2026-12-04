@@ -1,4 +1,4 @@
-import { Image, Text, View, Scroll, signal, windowSize, reduceMotion, colorScheme, createMotion, token, type JSX, type ViewStyle, type MotionSpec } from "nsh";
+import { Image, Text, View, Scroll, signal, windowSize, keyboardFrame, reduceMotion, colorScheme, createMotion, token, type JSX, type ViewStyle, type MotionSpec } from "nsh";
 import { Button, Input, Switch, Tab, Menu, MenuItem, MenuSeparator, Dialog } from "nsh/base";
 import { settings } from "./store";
 import { Icon, glyph } from "./icons";
@@ -57,10 +57,10 @@ export function Press(props: { children?: JSX.Element; label?: string; onPress: 
 }
 /** A borderless icon button (spotish `IconButton`): the glyph dims at rest
  * and moves once as the pointer comes; a toggle that is on takes the accent,
- * Like turns red. */
+ * Like fills in red (an outline until then). */
 export function Tool(props: { icon: string; label: string; onPress: () => void; active?: boolean; size?: number; large?: boolean; testID?: string; disabled?: boolean }) {
   const like = () => props.icon === "heart";
-  return <IconButton testID={props.testID} name={like() ? "heartFilled" : glyph(props.icon)} label={props.label} size={props.size ?? (props.large ? 24 : touch() ? 22 : 18)} pressed={props.active} pressedColor={like() ? "liked" : undefined} disabled={props.disabled} hint={!touch()} onPress={props.onPress} />;
+  return <IconButton testID={props.testID} name={like() && props.active ? "heartFilled" : glyph(props.icon)} label={props.label} size={props.size ?? (props.large ? 24 : touch() ? 22 : 18)} pressed={props.active} pressedColor={like() ? "liked" : undefined} disabled={props.disabled} hint={!touch()} onPress={props.onPress} />;
 }
 /** A labelled button (spotish `ActionButton`, with a glyph): `primary` is
  * the area's one commitment, in the foreground colour; the rest are quiet
@@ -120,12 +120,26 @@ export function TextAction(props: { label: string; onPress: () => void; disabled
     <Text class="text-sm font-bold text-muted-foreground group-hover:text-foreground group-hover:underline">{props.label}</Text>
   </Button>;
 }
+/** Play all: the labelled capsule where there is room; on a phone a round
+ * play disc in the foreground colour, so the section's title keeps the row. */
+export function PlayAll(props: { onPress: () => void; label?: string; disabled?: boolean; testID?: string }) {
+  const label = () => props.label ?? "播放全部";
+  return <If when={narrow()} else={<Pill testID={props.testID} label={label()} icon="play" disabled={props.disabled} onPress={props.onPress} />}>
+    <Button testID={props.testID} accessibilityLabel={label()} onPress={props.onPress} disabled={props.disabled}
+      class={`group size-11 shrink-0 items-center justify-center rounded-full bg-foreground shadow-sm ${PRESS} ${PRESSED} disabled:opacity-40 ${focusRing}`}>
+      <View class={`absolute inset-0 rounded-full bg-background opacity-0 ${WASH} group-active:opacity-15`} />
+      <View class="pl-0.5"><Icon name="play" size={18} color="background" /></View>
+    </Button>
+  </If>;
+}
 /** A section's title (spotish `SectionTitle`: `text-xl` bold), what it is
- * over it, and its action at the end. */
+ * over it, and its action at the end, on the title's line. */
 export function SectionTitle(props: { title: string; subtitle?: string; action?: string; onPress?: () => void; icon?: string; disabled?: boolean }) {
-  return <View class="mb-2 flex-row flex-wrap items-end justify-between gap-3">
+  return <View class={`mb-2 flex-row flex-wrap justify-between gap-3 ${props.subtitle ? "items-end" : "items-center"}`}>
     <View class="min-w-0 grow basis-40 gap-0.5"><If when={props.subtitle}><Text class="text-xs font-medium text-muted-foreground">{props.subtitle}</Text></If><SpotishSectionTitle>{props.title}</SpotishSectionTitle></View>
-    <If when={props.action}><If when={props.icon === "play" || props.icon === "shuffle"} else={<TextAction disabled={props.disabled} label={props.action!} onPress={() => props.onPress?.()} />}><Pill disabled={props.disabled} label={props.action!} icon={props.icon} onPress={() => props.onPress?.()} /></If></If>
+    <If when={props.action}><If when={props.icon === "play"} else={<If when={props.icon === "shuffle"} else={<TextAction disabled={props.disabled} label={props.action!} onPress={() => props.onPress?.()} />}><Pill disabled={props.disabled} label={props.action!} icon={props.icon} onPress={() => props.onPress?.()} /></If>}>
+      <PlayAll disabled={props.disabled} label={props.action} onPress={() => props.onPress?.()} />
+    </If></If>
   </View>;
 }
 export function PageTitle(props: { title: string; subtitle?: string; children?: JSX.Element }) {
@@ -133,7 +147,7 @@ export function PageTitle(props: { title: string; subtitle?: string; children?: 
 }
 /** A page's empty state (spotish `EmptyState`): a short title, what to do. */
 export function Empty(props: { icon: string; title: string; description: string; children?: JSX.Element }) {
-  return <View class="items-center gap-2 px-6 py-16">
+  return <View class="items-center gap-2 px-6 py-10">
     <Text class="text-center text-lg font-bold text-foreground">{props.title}</Text>
     <Text class="max-w-md text-center text-sm text-muted-foreground">{props.description}</Text>
     <If when={props.children}><View class="mt-2 flex-row flex-wrap justify-center gap-2">{props.children}</View></If>
@@ -162,11 +176,13 @@ export function CommandMenu(props: { label: string; icon?: string; items: Comman
   </Menu>;
 }
 /** A dialog's entrance (spotish `AppDialog`): up a little from slightly
- * smaller as the scrim fades. */
+ * smaller as the scrim fades. The card is centred (`m-auto`); only while
+ * the software keyboard shows does it end at the keyboard's top (a bottom
+ * margin of 0 would pin it to the window's foot). */
 const RISE: MotionSpec = { keyframes: { opacity: [0, 1], scale: [0.97, 1], translateY: [10, 0] }, duration: 240, easing: "easeOut" };
 export function Modal(props: { title: string; close: () => void; open?: boolean; children?: JSX.Element }) {
   return <Dialog testID="app-dialog" open={props.open ?? true} animation={reduceMotion() ? "none" : "fade"} onOpenChange={({ open }) => { if (!open) props.close(); }} backdropClass="bg-shell/80"
-    class={`m-auto w-full max-w-md overflow-hidden rounded-(--radius-panel) border border-border bg-popover shadow-2xl ${narrow() ? "mx-3" : ""}`} style={{ maxHeight: windowSize().height - 40, marginBottom: "env(keyboard-inset-height)" }}>
+    class={`m-auto w-full max-w-md overflow-hidden rounded-(--radius-panel) border border-border bg-popover shadow-2xl ${narrow() ? "mx-3" : ""}`} style={{ maxHeight: windowSize().height - 40 - keyboardFrame().height, ...(keyboardFrame().height ? { marginBottom: keyboardFrame().height } : {}) }}>
     <View class="min-h-0 shrink" style={reduceMotion() ? undefined : createMotion({ enter: RISE }).style}>
       <View class="shrink-0 flex-row items-center gap-3 pb-2 pl-6 pr-3 pt-4"><Text class="flex-1 text-xl font-bold text-popover-foreground">{props.title}</Text><Tool icon="close" label="关闭" onPress={props.close} /></View>
       <Scroll class="min-h-0 shrink" style={{ maxHeight: windowSize().height - 140 }} contentClass="gap-4 px-6 pb-6" keyboardShouldPersistTaps="handled">{props.children}</Scroll>

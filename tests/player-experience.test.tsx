@@ -59,8 +59,10 @@ test("340-point player changes sleep mode, updates its countdown and cancels wit
 test("desktop lyrics settings change rendered font size and persist alignment, reset and copy actions", async () => {
   const app = await open("../App.tsx", { width: 1440, height: 1000, platform: "linux", storage, network });
   await app.waitFor("id:mini-player"); await app.press("id:mini-play-pause");
-  await app.press("id:open-player"); await app.waitFor("id:full-player");
-  await app.press("id:player-tab-lyrics");
+  // The bar's lyrics button, as on the desktops. (NSH 0.8's headless Linux
+  // window clips the foot of a full-screen dialog, where the player's tabs
+  // are; the real window shows and presses them.)
+  await app.press("id:mini-lyrics"); await app.waitFor("id:full-player");
   await app.waitFor("text:Second experience lyric");
   await app.press("id:lyrics-options"); await app.press("id:lyrics-size-large");
   await app.waitUntil(() => settings(app).lyricFontSize === "large");

@@ -8,7 +8,7 @@ import { Label, Pill, Press, Tool, Field, Toggle, palette as c, say } from "../u
 const remaining = () => `${Math.floor(p.sleepRemaining() / 60)}:${String(p.sleepRemaining() % 60).padStart(2, "0")}`;
 
 export function SleepTimerButton() {
-  return <If when={p.sleepActive()} else={<Tool testID="player-sleep" icon="clock" label="睡眠定时器" onPress={() => nav.dialog.set("sleep")} />}>
+  return <If when={p.sleepActive()} else={<Tool testID="player-sleep" icon="moon" label="睡眠定时器" onPress={() => nav.dialog.set("sleep")} />}>
     <Press testID="player-sleep" label="睡眠定时器" onPress={() => nav.dialog.set("sleep")} style={{ minHeight: 36, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 999, backgroundColor: c().secondary }}>
       <Icon name="moon" size={16} color="foreground" />
       <Label testID="sleep-countdown" size={12} weight="600">{p.sleepAfterTrack() ? "本首结束" : remaining()}</Label>
